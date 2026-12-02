@@ -1,0 +1,24 @@
+# Publicação no Render (Blueprint): banco PostgreSQL + API que também entrega o front-end
+databases:
+  - name: smartstock-db
+    plan: free
+    databaseName: smartstock
+    user: smartstock
+
+services:
+  - type: web
+    name: smartstock
+    runtime: node
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build && cd ../backend && npm install
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/dashboard
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smartstock-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
+      - key: NODE_VERSION
+        value: "22"

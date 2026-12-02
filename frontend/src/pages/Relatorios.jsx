@@ -6,7 +6,7 @@ import StatCard from '../components/StatCard';
 import Table from '../components/Table';
 import { StatusEstoque } from '../components/Tag';
 import { useStock } from '../context/StockContext';
-import { CATEGORIAS } from '../data/mockData';
+import { CATEGORIAS } from '../data/categorias';
 import { estoqueBaixo, moeda, numero } from '../utils/format';
 
 export default function Relatorios() {

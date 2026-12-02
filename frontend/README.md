@@ -2,10 +2,11 @@
 
 Interface web da plataforma SmartStock, feita em **React** a partir do protótipo da Atividade 6.
 
-Nesta etapa os dados são **simulados (mock)**, direto no código. A ligação com a API e o banco de dados entra na Atividade 8.
+Desde a Atividade 8, os dados vêm da **API REST** ([backend](../backend/README.md)), que grava tudo no PostgreSQL.
 
 ## Tecnologias
 - React 19
+- Consumo da API REST com `fetch`
 - Vite
 - React Router (rotas e navegação)
 - CSS próprio (tema com variáveis, responsivo)
@@ -20,7 +21,7 @@ npm run dev
 ```
 
 Abra o endereço que aparecer no terminal (normalmente `http://localhost:5173`).
-No login, qualquer e-mail e senha preenchidos dão acesso.
+Antes, deixe a API rodando (veja o [README do back-end](../backend/README.md)). No login, qualquer e-mail e senha preenchidos dão acesso. O login ainda é simulado, porque não fazia parte da Atividade 8.
 
 Para gerar a versão de produção: `npm run build`.
 
@@ -50,14 +51,14 @@ frontend/
     │   ├── Table.jsx, Tag.jsx, PageHeader.jsx, Logo.jsx, Icon.jsx
     ├── pages/           # uma página por tela
     ├── context/         # estado global (login e estoque)
-    ├── services/api.js  # camada de acesso aos dados (hoje mock)
-    ├── data/mockData.js # dados simulados
+    ├── services/api.js  # chamadas à API REST (fetch)
+    ├── data/categorias.js # lista de categorias
     ├── utils/format.js  # formatação de moeda, data etc.
     └── styles/global.css
 ```
 
-## Preparado para a Atividade 8
-Todas as telas pegam os dados pelo `src/services/api.js`. Para ligar na API REST, é só trocar o conteúdo dessas funções por chamadas `fetch`, sem mexer nas telas. Os campos dos dados seguem a modelagem do banco feita na Atividade 6 (`produtos` e `movimentacoes`).
+## Integração com a API (Atividade 8)
+Todas as telas falam com a API pelo `src/services/api.js`. Rodando localmente, ele usa `http://localhost:3000/api`; na versão publicada, usa `/api`, no mesmo endereço do site. Se a API recusar algo, como uma saída maior que o estoque, a mensagem de erro aparece na tela.
 
 ## Responsividade
 - **Computador:** menu lateral fixo.

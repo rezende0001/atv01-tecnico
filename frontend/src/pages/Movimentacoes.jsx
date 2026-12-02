@@ -11,25 +11,32 @@ import { dataHora } from '../utils/format';
 const agora = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 export default function Movimentacoes() {
-  const { produtos, movimentacoes, registrarMovimentacao, nomeProduto } = useStock();
+  const { produtos, movimentacoes, registrarMovimentacao } = useStock();
   const [tipo, setTipo] = useState('ENTRADA');
   const [produtoId, setProdutoId] = useState('');
   const [quantidade, setQuantidade] = useState('');
   const [data, setData] = useState(agora());
+  const [observacao, setObservacao] = useState('');
   const [msg, setMsg] = useState(null);
+  const [enviando, setEnviando] = useState(false);
 
   const produto = produtos.find((p) => p.id === Number(produtoId)) ?? produtos[0];
   const qtd = Number(quantidade) || 0;
   const apos = produto ? produto.quantidade + (tipo === 'ENTRADA' ? qtd : -qtd) : 0;
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    setEnviando(true);
     try {
-      registrarMovimentacao({ produto_id: produto.id, tipo, quantidade: qtd, data });
-      setMsg({ ok: true, texto: `${tipo === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada com sucesso.` });
+      // POST /api/movimentacoes — a API grava e atualiza o estoque no banco
+      const r = await registrarMovimentacao({ produto_id: produto.id, tipo, quantidade: qtd, data, observacao });
+      setMsg({ ok: true, texto: `${tipo === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada. Estoque atual: ${r.estoque_atual}.` });
       setQuantidade('');
+      setObservacao('');
     } catch (err) {
       setMsg({ ok: false, texto: err.message });
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -49,6 +56,7 @@ export default function Movimentacoes() {
               <Field label="Quantidade" type="number" min="1" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} required />
               <Field label="Data" type="datetime-local" value={data} onChange={(e) => setData(e.target.value)} required />
             </div>
+            <Field label="Observação (opcional)" placeholder="Ex.: compra do fornecedor" value={observacao} onChange={(e) => setObservacao(e.target.value)} />
             {produto && (
               <p className="muted">
                 Estoque atual: <b>{produto.quantidade}</b> → após:{' '}
@@ -56,7 +64,7 @@ export default function Movimentacoes() {
               </p>
             )}
             {msg && <p className={msg.ok ? 'form-success' : 'form-error'}>{msg.texto}</p>}
-            <Button type="submit" full>Registrar movimentação</Button>
+            <Button type="submit" full disabled={enviando || !produto}>{enviando ? 'Registrando...' : 'Registrar movimentação'}</Button>
           </form>
         </Card>
 
@@ -64,9 +72,10 @@ export default function Movimentacoes() {
           <Table
             columns={[
               { key: 'data', label: 'Data', render: (m) => dataHora(m.data) },
-              { key: 'produto', label: 'Produto', render: (m) => nomeProduto(m.produto_id) },
+              { key: 'produto_nome', label: 'Produto' },
               { key: 'tipo', label: 'Tipo', render: (m) => <TipoMovimentacao tipo={m.tipo} /> },
               { key: 'quantidade', label: 'Qtd' },
+              { key: 'observacao', label: 'Observação', render: (m) => m.observacao || '—' },
             ]}
             rows={movimentacoes}
           />

@@ -1,50 +1,57 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as api from '../services/api';
+import { useAuth } from './AuthContext';
 
 const StockContext = createContext(null);
 
 export function StockProvider({ children }) {
+  const { usuario } = useAuth();
   const [produtos, setProdutos] = useState([]);
   const [movimentacoes, setMovimentacoes] = useState([]);
+  const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState('');
 
-  useEffect(() => {
-    api.listarProdutos().then(setProdutos);
-    api.listarMovimentacoes().then(setMovimentacoes);
+  // Busca produtos e movimentações na API
+  const recarregar = useCallback(async () => {
+    setCarregando(true);
+    try {
+      const [ps, ms] = await Promise.all([api.listarProdutos(), api.listarMovimentacoes()]);
+      setProdutos(ps);
+      setMovimentacoes(ms);
+      setErro('');
+    } catch (err) {
+      setErro(err.message);
+    } finally {
+      setCarregando(false);
+    }
   }, []);
 
-  const proximoId = (lista) => Math.max(0, ...lista.map((i) => i.id)) + 1;
+  useEffect(() => {
+    if (usuario) recarregar();
+  }, [usuario, recarregar]);
 
-  function salvarProduto(dados) {
-    if (dados.id) {
-      setProdutos((ps) => ps.map((p) => (p.id === dados.id ? { ...p, ...dados } : p)));
-    } else {
-      const novo = { ...dados, id: proximoId(produtos), data_cadastro: new Date().toISOString().slice(0, 10) };
-      setProdutos((ps) => [...ps, novo]);
-    }
+  async function salvarProduto(dados) {
+    const { id, ...produto } = dados;
+    if (id) await api.atualizarProduto(id, produto);
+    else await api.criarProduto(produto);
+    await recarregar();
   }
 
-  function excluirProduto(id) {
-    setProdutos((ps) => ps.filter((p) => p.id !== id));
-    setMovimentacoes((ms) => ms.filter((m) => m.produto_id !== id));
+  async function excluirProduto(id) {
+    await api.excluirProduto(id);
+    await recarregar();
   }
 
-  // Registra entrada/saída e atualiza a quantidade do produto
-  function registrarMovimentacao({ produto_id, tipo, quantidade, data }) {
-    const produto = produtos.find((p) => p.id === produto_id);
-    if (!produto) throw new Error('Produto não encontrado.');
-    if (tipo === 'SAIDA' && quantidade > produto.quantidade) {
-      throw new Error(`Estoque insuficiente. Disponível: ${produto.quantidade}.`);
-    }
-    const delta = tipo === 'ENTRADA' ? quantidade : -quantidade;
-    setProdutos((ps) => ps.map((p) => (p.id === produto_id ? { ...p, quantidade: p.quantidade + delta } : p)));
-    setMovimentacoes((ms) => [{ id: proximoId(ms), produto_id, tipo, quantidade, data }, ...ms]);
+  // A API registra a movimentação e atualiza o estoque no banco
+  async function registrarMovimentacao(mov) {
+    const resultado = await api.registrarMovimentacao(mov);
+    await recarregar();
+    return resultado;
   }
-
-  const nomeProduto = (id) => produtos.find((p) => p.id === id)?.nome ?? '—';
 
   return (
     <StockContext.Provider
-      value={{ produtos, movimentacoes, salvarProduto, excluirProduto, registrarMovimentacao, nomeProduto }}
+      value={{ produtos, movimentacoes, carregando, erro, recarregar, salvarProduto, excluirProduto, registrarMovimentacao }}
     >
       {children}
     </StockContext.Provider>

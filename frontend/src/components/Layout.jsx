@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { iniciais } from '../utils/format';
+import ApiStatus from './ApiStatus';
 import Icon from './Icon';
 import Logo from './Logo';
 import Sidebar from './Sidebar';
@@ -25,6 +26,7 @@ export default function Layout() {
           </div>
         </header>
         <main className="content">
+          <ApiStatus />
           <Outlet />
         </main>
       </div>
