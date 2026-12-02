@@ -2,8 +2,10 @@
 
 Projeto Integrador do Programa de Estágio de Férias – Desenvolvimento de Software.
 
-**Aplicação publicada:** _(link do Render)_
-**Documentação da API (Swagger):** _(link do Render)_/api-docs
+**Aplicação publicada:** https://smartstock-cwhd.onrender.com
+**Documentação da API (Swagger):** https://smartstock-cwhd.onrender.com/api-docs
+
+> No plano gratuito do Render, o servidor "dorme" depois de 15 minutos sem uso. O primeiro acesso pode levar cerca de 1 minuto para carregar.
 
 ## Etapas
 | Dia | Etapa | Status |

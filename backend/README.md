@@ -3,8 +3,10 @@
 API REST da plataforma SmartStock, feita em **Node.js + Express** com banco de dados **PostgreSQL**.
 Ela guarda e controla os produtos, as movimentações de estoque e os indicadores do Dashboard, e é usada pelo front-end da Atividade 7.
 
-**Versão publicada:** _(link do Render)_
-**Documentação Swagger:** _(link do Render)_/api-docs
+**Versão publicada:** https://smartstock-cwhd.onrender.com
+**Documentação Swagger:** https://smartstock-cwhd.onrender.com/api-docs
+
+> No plano gratuito do Render, o servidor "dorme" depois de 15 minutos sem uso. O primeiro acesso pode levar cerca de 1 minuto para carregar.
 
 ## Tecnologias
 - Node.js + Express 5
